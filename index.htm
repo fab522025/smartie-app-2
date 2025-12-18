@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smartie - L'Outil Tout-en-Un</title>
+    <style>
+        /* --- STYLE LUDIQUE & MODERNE --- */
+        :root {
+            --sante: #00b894;
+            --shopping: #0984e3;
+            --cuisine: #e17055;
+            --vip-gold: radial-gradient(circle, #ffce67, #ffab00);
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container { max-width: 500px; margin: auto; }
+
+        /* Écran de verrouillage PIN */
+        #pin-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80vh;
+        }
+
+        /* Cartes de calcul */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 10px solid var(--sante);
+            transition: transform 0.2s;
+        }
+
+        .card:active { transform: scale(0.98); }
+
+        .hidden { display: none; }
+
+        /* Bouton Magique Gonflable */
+        .magic-btn-container {
+            margin: 30px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #magicBtn {
+            width: 100px;
+            height: 100px;
+            background: var(--vip-gold);
+            border-radius: 50%;
+            border: none;
+            font-size: 40px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 171, 0, 0.5);
+            transition: transform 0.3s ease-out;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+
+        button.action-btn {
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="pin-screen">
+        <h1>Entrez le code PIN 🌈</h1>
+        <input type="password" id="pinInput" placeholder="Code Secret">
+        <button class="action-btn" onclick="verifierPin()">Entrer</button>
+    </div>
+
+    <div id="app" class="hidden">
+        <h1 id="userTitle">Smartie 🧊</h1>
+        
+        <div class="card">
+            <h3>🍏 Calculateur d'IMC</h3>
+            <input type="number" id="poids" placeholder="Poids (kg)">
+            <input type="number" id="taille" placeholder="Taille (cm)">
+            <button class="action-btn" onclick="calculerIMC()">Calculer</button>
+            <p id="resIMC"></p>
+        </div>
+
+        <div class="card" style="border-color: var(--shopping)">
+            <h3>🛒 Calcul de Promo</h3>
+            <input type="number" id="prix" placeholder="Prix Initial (€)">
+            <input type="number" id="promo" placeholder="Réduction (%)">
+            <button class="action-btn" onclick="calculerPromo()">Voir le prix final</button>
+            <p id="resPromo"></p>
+        </div>
+
+        <div id="vip-section" class="hidden">
+            <div class="card" style="border-color: var(--cuisine)">
+                <h3>🍳 Chef Smartie (Proportions)</h3>
+                <p>Pour combien de personnes est la recette ?</p>
+                <input type="number" id="recetteInit" placeholder="Nb personnes original">
+                <input type="number" id="recetteVoulu" placeholder="Combien êtes-vous ?">
+                <button class="action-btn" onclick="calculerCuisine()">Adapter</button>
+            </div>
+        </div>
+
+        <div id="unlock-zone" class="magic-btn-container">
+            <p>Reste appuyé 3s pour devenir VIP ✨</p>
+            <button id="magicBtn" 
+                    onmousedown="startPress()" 
+                    onmouseup="stopPress()" 
+                    onmouseleave="stopPress()"
+                    ontouchstart="startPress()" 
+                    ontouchend="stopPress()">🎈</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let timer;
+    let scale = 1;
+    let estVIP = false;
+
+    // --- LOGIQUE PIN ---
+    function verifierPin() {
+        const pin = document.getElementById('pinInput').value;
+        if (pin === "1234") { // Remplace par ton code préféré
+            document.getElementById('pin-screen').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+        } else {
+            alert("Mauvais code ! ❌");
+        }
+    }
+
+    // --- CALCULS GRATUITS ---
+    function calculerIMC() {
+        const p = document.getElementById('poids').value;
+        const t = document.getElementById('taille').value / 100;
+        const imc = (p / (t * t)).toFixed(1);
+        document.getElementById('resIMC').innerText = `Ton IMC est de ${imc}`;
+    }
+
+    function calculerPromo() {
+        const pr = document.getElementById('prix').value;
+        const disc = document.getElementById('promo').value;
+        const final = pr * (1 - disc/100);
+        document.getElementById('resPromo').innerText = `Tu payes : ${final.toFixed(2)}€`;
+    }
+
+    // --- BOUTON MAGIQUE (LOGIQUE B) ---
+    function startPress() {
+        if(estVIP) return;
+        
+        timer = setInterval(() => {
+            scale += 0.05;
+            document.getElementById('magicBtn').style.transform = `scale(${scale})`;
+            
+            if (scale >= 1.5) {
+                debloquerVIP();
+            }
+        }, 100);
+    }
+
+    function stopPress() {
+        if(estVIP) return;
+        clearInterval(timer);
+        if (scale < 1.5 && scale > 1) {
+            alert("Dommage, tu y étais presque ! 😜");
+        }
+        scale = 1;
+        document.getElementById('magicBtn').style.transform = `scale(1)`;
+    }
+
+    function debloquerVIP() {
+        clearInterval(timer);
+        estVIP = true;
+        document.getElementById('vip-section').classList.remove('hidden');
+        document.getElementById('unlock-zone').innerHTML = "<h2>Tu es VIP ! ⭐</h2>";
+        document.getElementById('userTitle').innerText = "Smartie Premium 💎";
+        alert("EXPLOSION ! 🎉 Toutes les fonctions sont débloquées !");
+    }
+</script>
+
+</body>
+</html>
